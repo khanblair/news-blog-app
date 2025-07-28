@@ -3,9 +3,8 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Users table (for Admin, Reporter, User roles, with student/non-student distinction)
 CREATE TABLE users (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL UNIQUE,
-  password TEXT NOT NULL, -- Hashed by Supabase Auth
   role TEXT NOT NULL CHECK (role IN ('admin', 'reporter', 'user')) DEFAULT 'user',
   username TEXT NOT NULL UNIQUE,
   profile_picture TEXT, -- URL to image
@@ -194,7 +193,7 @@ CREATE TRIGGER article_status_trigger
 AFTER UPDATE ON articles
 FOR EACH ROW EXECUTE FUNCTION notify_reporter_article_status();
 
--- Row-Level Security (RLS) Policies
+-- Row-Level Security (RLS) Policies (Disabled for now)
 ALTER TABLE users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE articles DISABLE ROW LEVEL SECURITY;
 ALTER TABLE comments DISABLE ROW LEVEL SECURITY;
@@ -206,6 +205,9 @@ ALTER TABLE events DISABLE ROW LEVEL SECURITY;
 ALTER TABLE bookmarks DISABLE ROW LEVEL SECURITY;
 ALTER TABLE polls DISABLE ROW LEVEL SECURITY;
 ALTER TABLE poll_votes DISABLE ROW LEVEL SECURITY;
+
+-- Enable RLS on users table for future use
+-- ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 
 -- Users table policies
 CREATE POLICY user_select ON users FOR SELECT

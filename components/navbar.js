@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Image from 'next/image';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   Menu, 
   X, 
@@ -16,7 +17,10 @@ import {
   MapPin,
   Globe,
   Trophy,
-  Smile
+  Smile,
+  LogOut,
+  Settings,
+  BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/lib/theme';
@@ -36,10 +40,17 @@ const navigation = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
-  const { user } = useAuth();
+  const { user, userProfile, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push('/');
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -52,7 +63,20 @@ export default function Navbar() {
 
   useEffect(() => {
     setIsOpen(false);
+    setShowUserMenu(false);
   }, [pathname]);
+
+  // Close user menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showUserMenu && !event.target.closest('.user-menu-container')) {
+        setShowUserMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showUserMenu]);
 
   return (
     <motion.nav
@@ -138,15 +162,112 @@ export default function Navbar() {
 
             {/* User menu */}
             {user ? (
-              <Link href="/profile">
+              <div className="relative user-menu-container">
                 <motion.button
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
-                  className="p-2 rounded-lg text-gray-600 hover:text-navy-blue hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors duration-200"
+                  onClick={() => setShowUserMenu(!showUserMenu)}
+                  className="flex items-center space-x-2 p-2 rounded-lg text-gray-600 hover:text-navy-blue hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition-colors duration-200"
                 >
-                  <User className="w-5 h-5" />
+                  <div className="w-8 h-8 bg-gradient-to-br from-navy-blue to-maroon rounded-full flex items-center justify-center overflow-hidden relative">
+                    {userProfile?.profile_picture ? (
+                      <Image 
+                        src={userProfile.profile_picture} 
+                        alt="Profile" 
+                        width={32}
+                        height={32}
+                        className="object-cover"
+                        onError={(e) => {
+                          console.log('Image failed to load:', userProfile.profile_picture);
+                          e.target.style.display = 'none';
+                          e.target.nextSibling.style.display = 'flex';
+                        }}
+                      />
+                    ) : null}
+                    <span 
+                      className={cn(
+                        "text-white font-semibold text-sm absolute inset-0 flex items-center justify-center",
+                        userProfile?.profile_picture ? "hidden" : "flex"
+                      )}
+                    >
+                      {userProfile?.username?.charAt(0)?.toUpperCase() || user.email.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="hidden sm:block text-left">
+                    <div className="text-sm font-medium">
+                      {userProfile?.username || 'User'}
+                    </div>
+                    {userProfile?.is_student && (
+                      <div className="text-xs text-gray-500">Student</div>
+                    )}
+                  </div>
                 </motion.button>
-              </Link>
+
+                {/* User dropdown menu */}
+                {showUserMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50"
+                  >
+                    <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+                      <div className="text-sm font-medium text-gray-900 dark:text-white">
+                        {userProfile?.username || 'User'}
+                      </div>
+                      <div className="text-xs text-gray-500">{user.email}</div>
+                      {userProfile?.is_student && userProfile?.course && (
+                        <div className="text-xs text-navy-blue font-medium">
+                          {userProfile.course}
+                        </div>
+                      )}
+                    </div>
+                    
+                    <Link href="/profile">
+                      <button 
+                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={() => setShowUserMenu(false)}
+                      >
+                        <User className="w-4 h-4 mr-3" />
+                        Profile
+                      </button>
+                    </Link>
+                    
+                    <Link href="/bookmarks">
+                      <button 
+                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={() => setShowUserMenu(false)}
+                      >
+                        <BookOpen className="w-4 h-4 mr-3" />
+                        Bookmarks
+                      </button>
+                    </Link>
+                    
+                    <Link href="/settings">
+                      <button 
+                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        onClick={() => setShowUserMenu(false)}
+                      >
+                        <Settings className="w-4 h-4 mr-3" />
+                        Settings
+                      </button>
+                    </Link>
+                    
+                    <hr className="my-1 border-gray-200 dark:border-gray-700" />
+                    
+                    <button 
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        handleSignOut();
+                      }}
+                      className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    >
+                      <LogOut className="w-4 h-4 mr-3" />
+                      Sign Out
+                    </button>
+                  </motion.div>
+                )}
+              </div>
             ) : (
               <div className="hidden sm:flex items-center space-x-2">
                 <Link href="/auth/login">
@@ -222,6 +343,45 @@ export default function Navbar() {
                       Sign Up
                     </Button>
                   </Link>
+                </div>
+              )}
+
+              {user && (
+                <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-1">
+                  <div className="px-3 py-2">
+                    <div className="text-sm font-medium text-gray-900 dark:text-white">
+                      {userProfile?.username || 'User'}
+                    </div>
+                    <div className="text-xs text-gray-500">{user.email}</div>
+                    {userProfile?.is_student && userProfile?.course && (
+                      <div className="text-xs text-navy-blue font-medium">
+                        {userProfile.course}
+                      </div>
+                    )}
+                  </div>
+                  
+                  <Link href="/profile">
+                    <Button variant="ghost" className="w-full justify-start">
+                      <User className="w-4 h-4 mr-2" />
+                      Profile
+                    </Button>
+                  </Link>
+                  
+                  <Link href="/bookmarks">
+                    <Button variant="ghost" className="w-full justify-start">
+                      <BookOpen className="w-4 h-4 mr-2" />
+                      Bookmarks
+                    </Button>
+                  </Link>
+                  
+                  <Button 
+                    variant="ghost" 
+                    className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+                    onClick={handleSignOut}
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign Out
+                  </Button>
                 </div>
               )}
             </div>
