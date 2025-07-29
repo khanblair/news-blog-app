@@ -25,7 +25,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 const roleColors = {
-  user: 'bg-blue-100 text-blue-800',
+  user: 'bg-navy-blue-100 text-navy-blue-800 dark:bg-navy-blue-900/30 dark:text-navy-blue-200',
   reporter: 'bg-purple-100 text-purple-800',
   admin: 'bg-red-100 text-red-800'
 };
@@ -219,7 +219,7 @@ export default function UsersManagement() {
                             {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
                           </span>
                           {user.is_student && (
-                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            <span className="px-2 py-1 rounded-full text-xs font-medium bg-navy-blue-100 text-navy-blue-800 dark:bg-navy-blue-900/30 dark:text-navy-blue-200">
                               Student
                             </span>
                           )}

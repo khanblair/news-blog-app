@@ -237,7 +237,7 @@ export default function ReporterArticles() {
                     {article.tags && article.tags.length > 0 && (
                       <div className="flex flex-wrap gap-2 mt-3">
                         {article.tags.map((tag, index) => (
-                          <span key={index} className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                          <span key={index} className="bg-navy-blue-100 text-navy-blue-800 dark:bg-navy-blue-900/30 dark:text-navy-blue-200 px-2 py-1 rounded text-xs">
                             {tag}
                           </span>
                         ))}

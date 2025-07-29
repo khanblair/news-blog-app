@@ -18,30 +18,36 @@ export default function SafeImage({
   const [imageError, setImageError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Debug logging
+  console.log('SafeImage src:', src, 'category:', category, 'alt:', alt);
+
   const getCategoryColor = (cat) => {
     const colors = {
-      university: 'from-blue-500 to-indigo-600',
-      regional: 'from-purple-500 to-pink-600',
-      national: 'from-red-500 to-orange-600',
-      world: 'from-green-500 to-teal-600',
-      sports: 'from-yellow-500 to-orange-600',
-      jokes: 'from-pink-500 to-rose-600',
+      university: 'from-navy-blue-500 to-navy-blue-700',
+      regional: 'from-green-500 to-green-700',
+      national: 'from-maroon-500 to-maroon-700',
+      world: 'from-purple-500 to-purple-700',
+      sports: 'from-orange-500 to-orange-700',
+      jokes: 'from-yellow-500 to-yellow-600',
       general: 'from-gray-500 to-slate-600'
     };
     return colors[cat] || colors.general;
   };
 
   const handleImageError = () => {
+    console.log('Image failed to load:', src);
     setImageError(true);
     setIsLoading(false);
   };
 
   const handleImageLoad = () => {
+    console.log('Image loaded successfully:', src);
     setIsLoading(false);
   };
 
   // If there's an error or no src, show fallback
   if (imageError || !src) {
+    console.log('Showing fallback for:', { src, imageError, category });
     if (fallback) {
       return fallback;
     }

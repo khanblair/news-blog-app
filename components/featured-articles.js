@@ -9,7 +9,7 @@ import {
   ChevronRight, 
   Clock, 
   User, 
-  Eye, 
+  Eye,
   Heart,
   Share2,
   TrendingUp,
@@ -35,6 +35,12 @@ export default function FeaturedArticles() {
       const response = await fetch('/api/articles?status=published&limit=8');
       if (response.ok) {
         const data = await response.json();
+        console.log('Fetched articles:', data.map(article => ({
+          id: article.id,
+          title: article.title,
+          image_url: article.image_url,
+          category: article.category
+        })));
         setArticles(data);
       }
     } catch (error) {
@@ -60,7 +66,7 @@ export default function FeaturedArticles() {
 
   if (loading) {
     return (
-      <section className="py-16 bg-gradient-to-br from-gray-50 to-blue-50">
+      <section className="py-16 bg-gradient-to-br from-gray-50 to-navy-blue-50 dark:from-gray-900 dark:to-navy-blue-900/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <div className="animate-pulse">
@@ -83,12 +89,12 @@ export default function FeaturedArticles() {
   }
 
   return (
-    <section className="py-20 bg-gradient-to-br from-gray-50 via-white to-blue-50 relative overflow-hidden">
+    <section className="py-20 bg-gradient-to-br from-gray-50 via-white to-navy-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-navy-blue-900/20 relative overflow-hidden">
       {/* Background Effects */}
       <div className="absolute top-0 left-0 w-full h-full opacity-30">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
-        <div className="absolute top-20 right-10 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-200 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-navy-blue-200 dark:bg-navy-blue-800/50 rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
+        <div className="absolute top-20 right-10 w-72 h-72 bg-maroon-200 dark:bg-maroon-800/50 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-gray-200 dark:bg-gray-800/50 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -100,12 +106,12 @@ export default function FeaturedArticles() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <div className="inline-flex items-center px-4 py-2 bg-blue-100 rounded-full mb-6">
-            <TrendingUp className="w-5 h-5 text-blue-600 mr-2" />
-            <span className="text-blue-800 font-medium">Latest Stories</span>
+          <div className="inline-flex items-center px-4 py-2 bg-navy-blue-100 dark:bg-navy-blue-900/30 rounded-full mb-6">
+            <TrendingUp className="w-5 h-5 text-navy-blue-600 dark:text-navy-blue-400 mr-2" />
+            <span className="text-navy-blue-800 dark:text-navy-blue-300 font-medium">Latest Stories</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-            Featured <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Articles</span>
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+            Featured <span className="bg-gradient-to-r from-navy-blue-600 to-maroon-600 bg-clip-text text-transparent">Articles</span>
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
             Discover the most engaging stories from our campus, region, and beyond. 
@@ -195,7 +201,7 @@ export default function FeaturedArticles() {
                       onHoverEnd={() => setHoveredCard(null)}
                       className="group"
                     >
-                      <div className="relative bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100">
+                      <div className="relative bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl dark:shadow-gray-900/50 transition-all duration-500 overflow-hidden border border-gray-100 dark:border-gray-700">
                         {/* Article Image */}
                         <div className="relative h-48 overflow-hidden">
                           <SafeImage
@@ -211,14 +217,14 @@ export default function FeaturedArticles() {
                           <div className={`absolute top-4 right-4 flex space-x-2 transition-all duration-300 ${
                             hoveredCard === article.id ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
                           }`}>
-                            <button className="bg-white/90 backdrop-blur-sm p-2 rounded-full hover:bg-white transition-colors duration-200">
-                              <Heart className="w-4 h-4 text-gray-700" />
+                            <button className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-2 rounded-full hover:bg-white dark:hover:bg-gray-700 transition-colors duration-200">
+                              <Heart className="w-4 h-4 text-gray-700 dark:text-gray-300" />
                             </button>
-                            <button className="bg-white/90 backdrop-blur-sm p-2 rounded-full hover:bg-white transition-colors duration-200">
-                              <Bookmark className="w-4 h-4 text-gray-700" />
+                            <button className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-2 rounded-full hover:bg-white dark:hover:bg-gray-700 transition-colors duration-200">
+                              <Bookmark className="w-4 h-4 text-gray-700 dark:text-gray-300" />
                             </button>
-                            <button className="bg-white/90 backdrop-blur-sm p-2 rounded-full hover:bg-white transition-colors duration-200">
-                              <Share2 className="w-4 h-4 text-gray-700" />
+                            <button className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-2 rounded-full hover:bg-white dark:hover:bg-gray-700 transition-colors duration-200">
+                              <Share2 className="w-4 h-4 text-gray-700 dark:text-gray-300" />
                             </button>
                           </div>
                           
@@ -232,28 +238,28 @@ export default function FeaturedArticles() {
 
                         {/* Article Content */}
                         <div className="p-6">
-                          <h3 className="text-lg font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors duration-200">
+                          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-3 line-clamp-2 group-hover:text-navy-blue-600 dark:group-hover:text-navy-blue-300 transition-colors duration-200">
                             {article.title}
                           </h3>
                           
-                          <p className="text-gray-600 mb-4 line-clamp-3 text-sm leading-relaxed">
+                          <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3 text-sm leading-relaxed">
                             {article.content.substring(0, 120)}...
                           </p>
                           
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center text-gray-500 text-sm">
+                            <div className="flex items-center text-gray-500 dark:text-gray-400 text-sm">
                               <User className="w-4 h-4 mr-1" />
                               <span>{article.author?.username || 'Anonymous'}</span>
                             </div>
                             
-                            <div className="flex items-center text-gray-500 text-sm">
+                            <div className="flex items-center text-gray-500 dark:text-gray-400 text-sm">
                               <Clock className="w-4 h-4 mr-1" />
                               <span>{formatRelativeTime(article.created_at)}</span>
                             </div>
                           </div>
                           
                           <Link href={`/articles/${article.id}`}>
-                            <Button className="w-full mt-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium transition-all duration-300 transform group-hover:scale-105">
+                            <Button className="w-full mt-4 bg-gradient-to-r from-navy-blue-600 to-maroon-600 hover:from-navy-blue-700 hover:to-maroon-700 text-white font-medium transition-all duration-300 transform group-hover:scale-105">
                               Read Full Article
                               <ArrowRight className="w-4 h-4 ml-2" />
                             </Button>
@@ -270,14 +276,14 @@ export default function FeaturedArticles() {
                 <>
                   <button
                     onClick={prevSlide}
-                    className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-4 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-lg hover:bg-white hover:shadow-xl transition-all duration-300 border border-gray-200"
+                    className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-4 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-3 rounded-full shadow-lg hover:bg-white dark:hover:bg-gray-700 hover:shadow-xl dark:shadow-gray-900/50 transition-all duration-300 border border-gray-200 dark:border-gray-600"
                   >
                     <ChevronLeft className="w-6 h-6 text-gray-700" />
                   </button>
                   
                   <button
                     onClick={nextSlide}
-                    className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-4 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-lg hover:bg-white hover:shadow-xl transition-all duration-300 border border-gray-200"
+                    className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-4 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-3 rounded-full shadow-lg hover:bg-white dark:hover:bg-gray-700 hover:shadow-xl dark:shadow-gray-900/50 transition-all duration-300 border border-gray-200 dark:border-gray-600"
                   >
                     <ChevronRight className="w-6 h-6 text-gray-700" />
                   </button>
@@ -294,8 +300,8 @@ export default function FeaturedArticles() {
                     onClick={() => setCurrentSlide(index)}
                     className={`w-3 h-3 rounded-full transition-all duration-300 ${
                       index === currentSlide
-                        ? 'bg-blue-600 scale-125'
-                        : 'bg-gray-300 hover:bg-gray-400'
+                        ? 'bg-navy-blue-600 scale-125'
+                        : 'bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500'
                     }`}
                   />
                 ))}
@@ -313,7 +319,7 @@ export default function FeaturedArticles() {
               <Link href="/articles">
                 <Button 
                   size="lg" 
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                  className="bg-gradient-to-r from-navy-blue-600 to-maroon-600 hover:from-navy-blue-700 hover:to-maroon-700 text-white font-semibold px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
                 >
                   <Eye className="w-5 h-5 mr-2" />
                   View All Articles

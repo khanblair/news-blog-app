@@ -56,6 +56,11 @@ export const metadata = {
     shortcut: '/icons/icon-192x192.png',
     apple: '/icons/icon-192x192.png',
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Right Media',
+  },
 };
 
 export const viewport = {

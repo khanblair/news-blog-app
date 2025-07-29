@@ -170,10 +170,10 @@ export default function ReporterDashboard() {
           <Card className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Views</p>
-                <p className="text-3xl font-bold text-blue-600">{stats.totalViews}</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Total Views</p>
+                <p className="text-3xl font-bold text-navy-blue-600 dark:text-navy-blue-400">{stats.totalViews}</p>
               </div>
-              <Eye className="w-8 h-8 text-blue-600" />
+              <Eye className="w-8 h-8 text-navy-blue-600 dark:text-navy-blue-400" />
             </div>
           </Card>
         </div>
@@ -289,7 +289,7 @@ export default function ReporterDashboard() {
                   notifications.slice(0, 5).map((notification) => (
                     <div key={notification.id} className="p-3 border rounded-lg">
                       <div className="flex items-start space-x-3">
-                        <div className={`w-2 h-2 rounded-full mt-2 ${notification.is_read ? 'bg-gray-300' : 'bg-blue-500'}`}></div>
+                        <div className={`w-2 h-2 rounded-full mt-2 ${notification.is_read ? 'bg-gray-300 dark:bg-gray-600' : 'bg-navy-blue-500 dark:bg-navy-blue-400'}`}></div>
                         <div className="flex-1">
                           <p className="text-sm text-gray-900">{notification.message}</p>
                           <p className="text-xs text-gray-500 mt-1">

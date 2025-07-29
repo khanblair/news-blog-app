@@ -4,7 +4,7 @@ export default function ArticlePlaceholder({ category = 'general', className = '
   const getCategoryIcon = () => {
     switch (category) {
       case 'university':
-        return <BookOpen className="w-16 h-16 text-blue-400" />;
+        return <BookOpen className="w-16 h-16 text-navy-blue-600 dark:text-navy-blue-400" />;
       case 'sports':
         return <FileText className="w-16 h-16 text-green-400" />;
       case 'regional':

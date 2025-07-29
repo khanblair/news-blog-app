@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Save, Send, ArrowLeft, Image, Tag, Eye, BookOpen } from 'lucide-react';
+import { Save, Send, ArrowLeft, Image, Tag, Eye, BookOpen, Upload } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,8 @@ export default function CreateArticle() {
   const [tagInput, setTagInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [imageUploadMode, setImageUploadMode] = useState('url'); // 'url' or 'upload'
+  const [uploadingImage, setUploadingImage] = useState(false);
   const { user } = useAuth();
 
   const categories = [
@@ -55,6 +57,55 @@ export default function CreateArticle() {
       ...prev,
       tags: prev.tags.filter(tag => tag !== tagToRemove)
     }));
+  };
+
+  const handleImageUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Check if user is available
+    if (!user?.id) {
+      alert('Please log in to upload images.');
+      return;
+    }
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      alert('Please select an image file.');
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Image size must be less than 5MB.');
+      return;
+    }
+
+    setUploadingImage(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('userId', user.id); // Add userId to the form data
+
+      const response = await fetch('/api/upload-article-image', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        handleInputChange('image_url', data.url);
+      } else {
+        const error = await response.json();
+        alert(`Upload failed: ${error.error}`);
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image. Please try again.');
+    } finally {
+      setUploadingImage(false);
+    }
   };
 
   const saveAsDraft = async () => {
@@ -115,7 +166,7 @@ export default function CreateArticle() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
@@ -159,7 +210,7 @@ export default function CreateArticle() {
               <div className="space-y-4">
                 {/* Title */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Title *
                   </label>
                   <Input
@@ -172,13 +223,13 @@ export default function CreateArticle() {
 
                 {/* Category */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Category *
                   </label>
                   <select
                     value={article.category}
                     onChange={(e) => handleInputChange('category', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-blue"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-blue-400"
                   >
                     {categories.map(category => (
                       <option key={category.value} value={category.value}>
@@ -190,26 +241,85 @@ export default function CreateArticle() {
 
                 {/* Featured Image */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Featured Image URL
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Featured Image
                   </label>
-                  <div className="flex space-x-2">
-                    <Input
-                      placeholder="https://example.com/image.jpg"
-                      value={article.image_url}
-                      onChange={(e) => handleInputChange('image_url', e.target.value)}
-                      className="flex-1"
-                    />
-                    <Button variant="outline" size="sm">
-                      <Image className="w-4 h-4" />
+                  
+                  {/* Image Upload Mode Toggle */}
+                  <div className="flex space-x-2 mb-3">
+                    <Button
+                      type="button"
+                      variant={imageUploadMode === 'url' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setImageUploadMode('url')}
+                    >
+                      Image URL
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={imageUploadMode === 'upload' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setImageUploadMode('upload')}
+                    >
+                      Upload Image
                     </Button>
                   </div>
+
+                  {imageUploadMode === 'url' ? (
+                    /* URL Input Mode */
+                    <div className="flex space-x-2">
+                      <Input
+                        placeholder="https://example.com/image.jpg"
+                        value={article.image_url}
+                        onChange={(e) => handleInputChange('image_url', e.target.value)}
+                        className="flex-1"
+                      />
+                    </div>
+                  ) : (
+                    /* File Upload Mode */
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                          id="image-upload"
+                          disabled={uploadingImage}
+                        />
+                        <label
+                          htmlFor="image-upload"
+                          className={`cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 ${
+                            uploadingImage ? 'opacity-50 cursor-not-allowed' : ''
+                          }`}
+                        >
+                          <Image className="w-4 h-4 mr-2" />
+                          {uploadingImage ? 'Uploading...' : 'Choose Image'}
+                        </label>
+                        {article.image_url && imageUploadMode === 'upload' && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleInputChange('image_url', '')}
+                          >
+                            Remove
+                          </Button>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        Maximum file size: 5MB. Supported formats: JPG, PNG, GIF, WebP
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Image Preview */}
                   {article.image_url && (
-                    <div className="mt-2">
+                    <div className="mt-3">
                       <img
                         src={article.image_url}
                         alt="Preview"
-                        className="max-w-xs max-h-32 object-cover rounded border"
+                        className="max-w-xs max-h-32 object-cover rounded border dark:border-gray-600"
                         onError={(e) => {
                           e.target.style.display = 'none';
                         }}
@@ -220,7 +330,7 @@ export default function CreateArticle() {
 
                 {/* Tags */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Tags
                   </label>
                   <div className="flex space-x-2 mb-2">
@@ -245,12 +355,12 @@ export default function CreateArticle() {
                       {article.tags.map((tag, index) => (
                         <span
                           key={index}
-                          className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm flex items-center space-x-1"
+                          className="bg-navy-blue-100 text-navy-blue-800 dark:bg-navy-blue-900/30 dark:text-navy-blue-200 px-2 py-1 rounded text-sm flex items-center space-x-1"
                         >
                           <span>{tag}</span>
                           <button
                             onClick={() => removeTag(tag)}
-                            className="text-blue-600 hover:text-blue-800"
+                            className="text-navy-blue-600 hover:text-navy-blue-800 dark:text-navy-blue-300 dark:hover:text-navy-blue-100"
                           >
                             ×
                           </button>
@@ -316,7 +426,7 @@ export default function CreateArticle() {
               )}
               
               <div className="mb-4">
-                <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                <span className="bg-navy-blue-100 text-navy-blue-800 dark:bg-navy-blue-900/30 dark:text-navy-blue-200 px-3 py-1 rounded-full text-sm font-medium">
                   {categories.find(cat => cat.value === article.category)?.label}
                 </span>
               </div>

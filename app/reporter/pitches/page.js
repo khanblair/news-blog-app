@@ -33,7 +33,7 @@ export default function StoryPitches() {
 
   const statusColors = {
     pending: 'bg-yellow-100 text-yellow-800',
-    reviewed: 'bg-blue-100 text-blue-800',
+    reviewed: 'bg-navy-blue-100 text-navy-blue-800 dark:bg-navy-blue-900/30 dark:text-navy-blue-200',
     implemented: 'bg-green-100 text-green-800',
     rejected: 'bg-red-100 text-red-800'
   };
@@ -237,12 +237,12 @@ export default function StoryPitches() {
         </div>
 
         {/* Info Box */}
-        <Card className="p-6 mt-8 bg-blue-50 border-blue-200">
+        <Card className="p-6 mt-8 bg-navy-blue-50 border-navy-blue-200 dark:bg-navy-blue-900/20 dark:border-navy-blue-700">
           <div className="flex items-start space-x-3">
-            <Lightbulb className="w-6 h-6 text-blue-600 mt-1" />
+            <Lightbulb className="w-6 h-6 text-navy-blue-600 dark:text-navy-blue-400 mt-1" />
             <div>
-              <h3 className="font-medium text-blue-900 mb-2">Tips for Great Story Pitches</h3>
-              <ul className="text-blue-800 text-sm space-y-1">
+              <h3 className="font-medium text-navy-blue-900 dark:text-navy-blue-100 mb-2">Tips for Great Story Pitches</h3>
+              <ul className="text-navy-blue-800 dark:text-navy-blue-200 text-sm space-y-1">
                 <li>• Be specific about the story angle and why it matters</li>
                 <li>• Include potential sources and interview subjects</li>
                 <li>• Explain the timeline and urgency</li>
