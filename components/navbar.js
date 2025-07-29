@@ -20,7 +20,8 @@ import {
   Smile,
   LogOut,
   Settings,
-  BookOpen
+  BookOpen,
+  Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/lib/theme';
@@ -242,6 +243,32 @@ export default function Navbar() {
                         Bookmarks
                       </button>
                     </Link>
+                    
+                    {/* Admin Panel Access - Only for Admin Users */}
+                    {userProfile?.role === 'admin' && (
+                      <Link href="/admin">
+                        <button 
+                          className="flex items-center w-full px-4 py-2 text-sm text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 font-medium"
+                          onClick={() => setShowUserMenu(false)}
+                        >
+                          <Shield className="w-4 h-4 mr-3" />
+                          Admin Panel
+                        </button>
+                      </Link>
+                    )}
+                    
+                    {/* Reporter Dashboard Access - Only for Reporter Users */}
+                    {userProfile?.role === 'reporter' && (
+                      <Link href="/reporter">
+                        <button 
+                          className="flex items-center w-full px-4 py-2 text-sm text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 font-medium"
+                          onClick={() => setShowUserMenu(false)}
+                        >
+                          <BookOpen className="w-4 h-4 mr-3" />
+                          Reporter Dashboard
+                        </button>
+                      </Link>
+                    )}
                     
                     <Link href="/settings">
                       <button 

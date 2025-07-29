@@ -8,7 +8,17 @@ const withPWA = require('next-pwa')({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ['smkzdqbsbzhmgxskonjb.supabase.co', 'images.unsplash.com'],
+    domains: [
+      'smkzdqbsbzhmgxskonjb.supabase.co', 
+      'images.unsplash.com',
+      'm.media-amazon.com',
+      'media-amazon.com',
+      'i.imgur.com',
+      'imgur.com',
+      'via.placeholder.com',
+      'picsum.photos',
+      'source.unsplash.com'
+    ],
     remotePatterns: [
       {
         protocol: 'https',
@@ -19,6 +29,42 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'source.unsplash.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: '**.media-amazon.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'imgur.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.imgur.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'via.placeholder.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'picsum.photos',
         port: '',
         pathname: '/**',
       },

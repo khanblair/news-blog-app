@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Clock, User, ArrowRight } from 'lucide-react';
+import SafeImage from '@/components/safe-image';
+import { ChevronLeft, ChevronRight, Clock, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatRelativeTime, getCategoryColor } from '@/lib/utils';
 
@@ -18,7 +18,7 @@ const featuredArticles = [
     category: 'university',
     author: {
       name: 'Sarah Mbabazi',
-      avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b588?w=150&h=150&fit=crop&crop=face'
+      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face'
     },
     published_at: '2025-01-28T10:00:00Z',
     slug: 'mmu-launches-new-engineering-faculty'
@@ -88,11 +88,12 @@ export default function Hero() {
         >
           {/* Background Image */}
           <div className="absolute inset-0">
-            <Image
+            <SafeImage
               src={currentArticle.image_url}
               alt={currentArticle.title}
               fill
               className="object-cover"
+              category={currentArticle.category}
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
@@ -126,20 +127,19 @@ export default function Hero() {
                   </p>
 
                   {/* Meta Info */}
-                  <div className="flex items-center space-x-6 mb-8 text-gray-300">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 rounded-full bg-gray-600 overflow-hidden">
-                        <Image
-                          src={currentArticle.author.avatar}
-                          alt={currentArticle.author.name}
-                          width={32}
-                          height={32}
-                          className="object-cover"
-                        />
-                      </div>
-                      <span className="text-sm font-medium">{currentArticle.author.name}</span>
+                  <div className="flex items-center space-x-2 mb-4">
+                    <div className="w-8 h-8 rounded-full bg-gray-600 overflow-hidden">
+                      <SafeImage
+                        src={currentArticle.author.avatar}
+                        alt={currentArticle.author.name}
+                        width={32}
+                        height={32}
+                        className="object-cover"
+                        category="general"
+                      />
                     </div>
-                    <div className="flex items-center space-x-1">
+                    <span className="text-sm font-medium text-white">{currentArticle.author.name}</span>
+                    <div className="flex items-center space-x-1 text-gray-300">
                       <Clock className="w-4 h-4" />
                       <span className="text-sm">{formatRelativeTime(currentArticle.published_at)}</span>
                     </div>
