@@ -7,7 +7,7 @@ Users can create accounts (optional) to access interactive features like comment
 Features include:
 Sign-up with email or social media (Google, X, etc.).
 Profile customization (username, profile picture, bio).
-Password recovery and email verification.
+Password recovery.
 Option to browse anonymously without an account (read-only access).
 Purpose: Encourages engagement while allowing casual visitors to access content.
 News Browsing by Category
