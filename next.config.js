@@ -2,7 +2,10 @@ const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
   skipWaiting: true,
-  disable: false, // Enable PWA in all environments for testing
+  disable: process.env.NODE_ENV === 'development', // Disable PWA in development
+  buildExcludes: [/middleware-manifest\.json$/],
+  scope: '/',
+  sw: 'sw.js',
   runtimeCaching: [
     {
       urlPattern: /^https?.*/,
@@ -12,6 +15,7 @@ const withPWA = require('next-pwa')({
         expiration: {
           maxEntries: 200,
         },
+        networkTimeoutSeconds: 3,
       },
     },
   ],

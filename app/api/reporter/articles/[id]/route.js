@@ -60,6 +60,34 @@ export async function PUT(request, { params }) {
     const body = await request.json();
     const { title, content, category, status, image_url, tags } = body;
 
+    // Validate and fix image URL if needed
+    let validatedImageUrl = image_url;
+    
+    if (image_url) {
+      console.log('🔍 UPDATE - Original image URL:', image_url);
+      
+      // If it's a relative Supabase URL, make it absolute
+      if (image_url.startsWith('/storage/v1/object/public/')) {
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        validatedImageUrl = `${supabaseUrl}${image_url}`;
+        console.log('✅ UPDATE - Fixed relative URL to absolute:', validatedImageUrl);
+      }
+      // If it's missing the filename (incomplete URL), log warning
+      else if (image_url.includes('supabase.co/storage/v1/object/public/article-images') && 
+               !image_url.split('/article-images/')[1]) {
+        console.error('⚠️ UPDATE - Incomplete image URL detected (missing filename):', image_url);
+        // Don't save incomplete URLs - keep existing URL
+        validatedImageUrl = image_url; // Will be handled by existing article data
+      }
+      // Ensure URL is absolute
+      else if (!image_url.startsWith('http')) {
+        console.error('⚠️ UPDATE - Invalid image URL (not absolute):', image_url);
+        validatedImageUrl = null;
+      }
+      
+      console.log('✅ UPDATE - Final validated image URL:', validatedImageUrl);
+    }
+
     // Verify the article belongs to the user
     const { data: existingArticle, error: checkError } = await supabase
       .from('articles')
@@ -80,7 +108,7 @@ export async function PUT(request, { params }) {
       content,
       category,
       status,
-      image_url,
+      image_url: validatedImageUrl,
       tags,
       updated_at: new Date().toISOString()
     };

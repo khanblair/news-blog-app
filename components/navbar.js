@@ -49,8 +49,21 @@ export default function Navbar() {
   const { user, userProfile, signOut } = useAuth();
 
   const handleSignOut = async () => {
-    await signOut();
-    router.push('/');
+    try {
+      const { error } = await signOut();
+      if (error) {
+        console.error('Sign out error:', error);
+        alert('Failed to sign out. Please try again.');
+      } else {
+        // Force close user menu and navigate
+        setShowUserMenu(false);
+        router.push('/');
+        router.refresh(); // Force a page refresh to clear any cached state
+      }
+    } catch (err) {
+      console.error('Unexpected error during sign out:', err);
+      alert('An unexpected error occurred. Please try again.');
+    }
   };
 
   useEffect(() => {
@@ -284,7 +297,6 @@ export default function Navbar() {
                     
                     <button 
                       onClick={() => {
-                        setShowUserMenu(false);
                         handleSignOut();
                       }}
                       className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"

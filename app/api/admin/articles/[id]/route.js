@@ -17,8 +17,11 @@ export async function GET(request, { params }) {
         content,
         status,
         category,
+        image_url,
         created_at,
         updated_at,
+        published_at,
+        tags,
         author:users!author_id (
           id,
           username,

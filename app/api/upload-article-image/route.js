@@ -65,21 +65,38 @@ export async function POST(request) {
 
     console.log('✅ Upload successful:', data);
 
-    // Get public URL
+    // Get public URL - this should always be an absolute URL
     const { data: { publicUrl } } = supabaseAdmin.storage
       .from('article-images')
       .getPublicUrl(fileName);
 
-    console.log('✅ Public URL:', publicUrl);
+    // Ensure the URL is absolute and complete
+    const completeUrl = publicUrl.startsWith('http') 
+      ? publicUrl 
+      : `${supabaseUrl}/storage/v1/object/public/article-images/${fileName}`;
+
+    console.log('✅ Public URL from Supabase:', publicUrl);
+    console.log('✅ Complete URL to save:', completeUrl);
+    console.log('✅ File path used:', fileName);
+    console.log('✅ URL validation:', {
+      originalUrl: publicUrl,
+      finalUrl: completeUrl,
+      isAbsolute: completeUrl.startsWith('http'),
+      includesFilename: completeUrl.includes(fileName),
+      correctBucket: completeUrl.includes('article-images')
+    });
     console.log('=== ARTICLE IMAGE UPLOAD COMPLETE ===');
 
-    return NextResponse.json({ 
-      success: true, 
-      url: publicUrl,
-      fileName: fileName
-    });
-
-  } catch (error) {
+    return NextResponse.json({
+      success: true,
+      url: completeUrl,
+      fileName: fileName,
+      debug: {
+        originalPublicUrl: publicUrl,
+        finalUrl: completeUrl,
+        uploadPath: fileName
+      }
+    });  } catch (error) {
     console.error('Server error:', error);
     return NextResponse.json(
       { error: 'Internal server error' },

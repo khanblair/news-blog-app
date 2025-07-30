@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { FileText, ImageIcon } from 'lucide-react';
+import { validateSupabaseImageUrl, getCategoryPlaceholder, analyzeSupabaseUrl } from '@/lib/image-utils';
 
 export default function SafeImage({ 
   src, 
@@ -17,9 +18,34 @@ export default function SafeImage({
 }) {
   const [imageError, setImageError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [validatedSrc, setValidatedSrc] = useState(null);
 
-  // Debug logging
-  console.log('SafeImage src:', src, 'category:', category, 'alt:', alt);
+  // Validate and clean the image URL when src changes
+  useEffect(() => {
+    if (!src) {
+      setValidatedSrc(null);
+      return;
+    }
+
+    const validated = validateSupabaseImageUrl(src);
+    setValidatedSrc(validated);
+    
+    // Reset error state when src changes
+    setImageError(false);
+    setIsLoading(true);
+
+    // Debug logging (only for development)
+    if (process.env.NODE_ENV === 'development') {
+      const analysis = analyzeSupabaseUrl(src);
+      console.log('�️ SafeImage - URL Analysis:', {
+        original: src,
+        validated: validated,
+        analysis: analysis,
+        category: category,
+        alt: alt?.substring(0, 50)
+      });
+    }
+  }, [src, category, alt]);
 
   const getCategoryColor = (cat) => {
     const colors = {
@@ -35,43 +61,89 @@ export default function SafeImage({
   };
 
   const handleImageError = () => {
-    console.log('Image failed to load:', src);
+    if (process.env.NODE_ENV === 'development') {
+      console.log('❌ Image failed to load:', src);
+      console.log('❌ Error details:', { 
+        src, 
+        category, 
+        alt: alt?.substring(0, 30),
+        isSupabaseUrl: src?.includes('supabase'),
+        isComplete: src && src.split('/').length > 5,
+        hasFilename: src && src.split('/').pop().includes('.')
+      });
+      
+      // Additional debugging for Supabase URLs
+      if (src?.includes('supabase')) {
+        const urlParts = src.split('/');
+        console.log('🔍 Supabase URL analysis:', {
+          protocol: urlParts[0],
+          domain: urlParts[2],
+          pathLength: urlParts.length,
+          bucket: urlParts[6],
+          filename: urlParts[urlParts.length - 1],
+          isCompleteUrl: urlParts.length >= 8 && urlParts[urlParts.length - 1].includes('.')
+        });
+      }
+    }
     setImageError(true);
     setIsLoading(false);
   };
 
   const handleImageLoad = () => {
-    console.log('Image loaded successfully:', src);
+    if (process.env.NODE_ENV === 'development') {
+      console.log('✅ Image loaded successfully:', src);
+    }
     setIsLoading(false);
   };
 
-  // If there's an error or no src, show fallback
-  if (imageError || !src) {
-    console.log('Showing fallback for:', { src, imageError, category });
+  // If there's an error, no src, or validation failed, show fallback
+  if (imageError || !src || !validatedSrc) {
+    if (process.env.NODE_ENV === 'development') {
+      console.log('🎨 Showing fallback for:', { 
+        src: src?.substring(0, 50), 
+        validatedSrc: validatedSrc?.substring(0, 50),
+        imageError, 
+        category 
+      });
+    }
+    
     if (fallback) {
       return fallback;
     }
 
+    // Use category placeholder as ultimate fallback
+    const placeholderSrc = getCategoryPlaceholder(category);
+    
     return (
-      <div 
-        className={`bg-gradient-to-br ${getCategoryColor(category)} flex items-center justify-center relative ${className}`}
-        style={!fill ? { width, height } : undefined}
-      >
-        {isLoading && (
-          <div className="absolute inset-0 bg-gray-200 animate-pulse rounded" />
+      <div className={`relative ${className}`}>
+        <Image
+          src={placeholderSrc}
+          alt={`${category} news placeholder`}
+          fill={fill}
+          width={!fill ? width : undefined}
+          height={!fill ? height : undefined}
+          className="object-cover"
+          {...props}
+        />
+        {/* Overlay indicator for placeholder */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="absolute top-0 right-0 z-50 bg-yellow-500 text-black text-xs px-1 rounded">
+            📷 Placeholder
+          </div>
         )}
-        <div className="text-center text-white">
-          <ImageIcon className="w-12 h-12 mx-auto mb-2 opacity-80" />
-          <p className="text-sm font-medium opacity-90">
-            {category.charAt(0).toUpperCase() + category.slice(1)} News
-          </p>
-        </div>
       </div>
     );
   }
 
   return (
     <div className={`relative ${className}`}>
+      {/* Debug overlay in development */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="absolute top-0 left-0 z-50 bg-black/80 text-white text-xs p-1 rounded">
+          {isLoading ? '🔄 Loading...' : imageError ? '❌ Error' : '✅ OK'}
+        </div>
+      )}
+      
       {isLoading && (
         <div 
           className="absolute inset-0 bg-gray-200 animate-pulse rounded z-10"
@@ -79,12 +151,12 @@ export default function SafeImage({
         />
       )}
       <Image
-        src={src}
+        src={validatedSrc}
         alt={alt}
         fill={fill}
         width={!fill ? width : undefined}
         height={!fill ? height : undefined}
-        className={`${isLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
+        className={`${isLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300 object-cover`}
         onError={handleImageError}
         onLoad={handleImageLoad}
         {...props}

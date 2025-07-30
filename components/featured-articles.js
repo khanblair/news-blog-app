@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import SafeImage from '@/components/safe-image';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -15,7 +14,8 @@ import {
   TrendingUp,
   ArrowRight,
   Bookmark,
-  BookOpen
+  BookOpen,
+  ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatRelativeTime, getCategoryColor } from '@/lib/utils';
@@ -32,19 +32,34 @@ export default function FeaturedArticles() {
 
   const fetchArticles = async () => {
     try {
+      console.log('🔍 Fetching articles from API...');
       const response = await fetch('/api/articles?status=published&limit=8');
       if (response.ok) {
         const data = await response.json();
-        console.log('Fetched articles:', data.map(article => ({
+        console.log('📊 API Response:', data);
+        console.log('🖼️ Article images analysis:', data.map(article => ({
           id: article.id,
-          title: article.title,
+          title: article.title?.substring(0, 40),
           image_url: article.image_url,
-          category: article.category
+          category: article.category,
+          hasImage: !!article.image_url,
+          imageSource: article.image_url ? (
+            article.image_url.includes('article-images') ? '📦 Article bucket' :
+            article.image_url.includes('profile-images') ? '👤 Profile bucket (wrong!)' :
+            article.image_url.includes('unsplash') ? '🌐 Unsplash' :
+            article.image_url.includes('supabase') ? '🗃️ Supabase (other)' :
+            '🌍 External'
+          ) : '❌ No image'
         })));
+        
+        console.log(`📈 Total articles: ${data.length}, With images: ${data.filter(a => a.image_url).length}, Without images: ${data.filter(a => !a.image_url).length}`);
+        
         setArticles(data);
+      } else {
+        console.error('❌ Failed to fetch articles:', response.status, response.statusText);
       }
     } catch (error) {
-      console.error('Error fetching articles:', error);
+      console.error('💥 Error fetching articles:', error);
     } finally {
       setLoading(false);
     }
@@ -131,13 +146,29 @@ export default function FeaturedArticles() {
             >
               <div className="relative group cursor-pointer">
                 <div className="relative h-[500px] rounded-2xl overflow-hidden bg-gray-900">
-                  <SafeImage
-                    src={articles[0].image_url}
-                    alt={articles[0].title}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                    category={articles[0].category}
-                  />
+                  {articles[0].image_url && articles[0].image_url.trim() !== '' ? (
+                    <img
+                      src={articles[0].image_url}
+                      alt={articles[0].title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      onError={(e) => {
+                        console.log('❌ Featured image failed to load, showing placeholder:', articles[0].image_url);
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                    />
+                  ) : null}
+                  
+                  {/* Fallback placeholder */}
+                  <div className={`${articles[0].image_url && articles[0].image_url.trim() !== '' ? 'hidden' : 'flex'} w-full h-full items-center justify-center bg-gradient-to-br from-gray-600 to-gray-800`}>
+                    <div className="text-center">
+                      <ImageIcon className="w-24 h-24 mx-auto text-gray-400 mb-4" />
+                      <p className="text-lg text-gray-300 font-medium">
+                        {articles[0].category ? articles[0].category.charAt(0).toUpperCase() + articles[0].category.slice(1) : 'Featured News'}
+                      </p>
+                    </div>
+                  </div>
+                  
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                   
                   {/* Glassmorphism overlay */}
@@ -203,14 +234,30 @@ export default function FeaturedArticles() {
                     >
                       <div className="relative bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-2xl dark:shadow-gray-900/50 transition-all duration-500 overflow-hidden border border-gray-100 dark:border-gray-700">
                         {/* Article Image */}
-                        <div className="relative h-48 overflow-hidden">
-                          <SafeImage
-                            src={article.image_url}
-                            alt={article.title}
-                            fill
-                            className="object-cover transition-transform duration-500 group-hover:scale-110"
-                            category={article.category}
-                          />
+                        <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
+                          {article.image_url && article.image_url.trim() !== '' ? (
+                            <img
+                              src={article.image_url}
+                              alt={article.title}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                              onError={(e) => {
+                                console.log('❌ Article image failed to load, showing placeholder:', article.image_url);
+                                e.target.style.display = 'none';
+                                e.target.nextSibling.style.display = 'flex';
+                              }}
+                            />
+                          ) : null}
+                          
+                          {/* Fallback placeholder */}
+                          <div className={`${article.image_url && article.image_url.trim() !== '' ? 'hidden' : 'flex'} w-full h-full items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800`}>
+                            <div className="text-center">
+                              <ImageIcon className="w-12 h-12 mx-auto text-gray-500 dark:text-gray-400 mb-2" />
+                              <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">
+                                {article.category ? article.category.charAt(0).toUpperCase() + article.category.slice(1) : 'News'}
+                              </p>
+                            </div>
+                          </div>
+                          
                           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                           
                           {/* Floating Action Buttons */}

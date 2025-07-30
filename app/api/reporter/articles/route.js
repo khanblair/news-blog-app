@@ -62,6 +62,34 @@ export async function POST(request) {
   try {
     const { title, content, category, status, image_url, tags, userId } = await request.json();
 
+    // Validate and fix image URL if needed
+    let validatedImageUrl = image_url;
+    
+    if (image_url) {
+      console.log('🔍 Original image URL:', image_url);
+      
+      // If it's a relative Supabase URL, make it absolute
+      if (image_url.startsWith('/storage/v1/object/public/')) {
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        validatedImageUrl = `${supabaseUrl}${image_url}`;
+        console.log('✅ Fixed relative URL to absolute:', validatedImageUrl);
+      }
+      // If it's missing the filename (incomplete URL), log warning
+      else if (image_url.includes('supabase.co/storage/v1/object/public/article-images') && 
+               !image_url.split('/article-images/')[1]) {
+        console.error('⚠️ Incomplete image URL detected (missing filename):', image_url);
+        // Don't save incomplete URLs - set to null instead
+        validatedImageUrl = null;
+      }
+      // Ensure URL is absolute
+      else if (!image_url.startsWith('http')) {
+        console.error('⚠️ Invalid image URL (not absolute):', image_url);
+        validatedImageUrl = null;
+      }
+      
+      console.log('✅ Final validated image URL:', validatedImageUrl);
+    }
+
     if (!userId) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
     }
@@ -89,7 +117,7 @@ export async function POST(request) {
       category,
       author_id: userId,
       status: status || 'draft',
-      image_url,
+      image_url: validatedImageUrl,
       tags: tags || []
     };
 
