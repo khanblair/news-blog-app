@@ -12,8 +12,7 @@ import {
   Calendar,
   User,
   Eye,
-  MessageSquare,
-  Image as ImageIcon
+  MessageSquare
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { Card } from '@/components/ui/card';
@@ -51,10 +50,6 @@ export default function ArticleDetailAdmin({ params }) {
       const response = await fetch(`/api/admin/articles/${params.id}`);
       if (response.ok) {
         const data = await response.json();
-        console.log('🔍 Article data received:', data);
-        console.log('📷 Image URL:', data.image_url);
-        console.log('📷 Image URL type:', typeof data.image_url);
-        console.log('📷 Image URL length:', data.image_url?.length);
         setArticle(data);
       }
     } catch (error) {
@@ -175,71 +170,6 @@ export default function ArticleDetailAdmin({ params }) {
                   </div>
                 </div>
               </div>
-
-              {/* Article Image */}
-              {(() => {
-                console.log('🖼️ Rendering image section...');
-                console.log('📷 Article object:', article);
-                console.log('📷 Has image_url?', !!article.image_url);
-                console.log('📷 Image URL value:', article.image_url);
-                console.log('📷 Image URL is empty string?', article.image_url === '');
-                console.log('📷 Image URL is null?', article.image_url === null);
-                console.log('📷 Image URL is undefined?', article.image_url === undefined);
-                return null;
-              })()}
-              
-              {article.image_url && article.image_url.trim() !== '' ? (
-                <div className="mb-8">
-                  <div className="flex items-center mb-3">
-                    <ImageIcon className="w-5 h-5 mr-2 text-gray-500" />
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white">Featured Image</h3>
-                  </div>
-                  <div className="relative h-64 md:h-80 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
-                    <img
-                      src={article.image_url}
-                      alt={article.title}
-                      className="w-full h-full object-cover"
-                      onLoad={() => console.log('✅ Image loaded successfully:', article.image_url)}
-                      onError={(e) => {
-                        console.error('❌ Image failed to load:', article.image_url);
-                        console.error('❌ Error event:', e);
-                        e.target.style.display = 'none';
-                        e.target.nextSibling.style.display = 'flex';
-                      }}
-                    />
-                    {/* Fallback for broken images */}
-                    <div className="hidden w-full h-full items-center justify-center bg-gray-200 dark:bg-gray-700">
-                      <div className="text-center">
-                        <ImageIcon className="w-12 h-12 mx-auto text-gray-400 mb-2" />
-                        <p className="text-sm text-gray-500 dark:text-gray-400">Image failed to load</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                    <span className="font-medium">Image URL:</span>{' '}
-                    <span className="break-all">{article.image_url}</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="mb-8">
-                  <div className="flex items-center mb-3">
-                    <ImageIcon className="w-5 h-5 mr-2 text-gray-400" />
-                    <h3 className="text-lg font-medium text-gray-500 dark:text-gray-400">Featured Image</h3>
-                  </div>
-                  <div className="relative h-32 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 flex items-center justify-center">
-                    <div className="text-center">
-                      <ImageIcon className="w-8 h-8 mx-auto text-gray-400 mb-2" />
-                      <p className="text-sm text-gray-500 dark:text-gray-400">No featured image</p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        Debug: {article.image_url === null ? 'null' : 
-                               article.image_url === undefined ? 'undefined' : 
-                               article.image_url === '' ? 'empty string' : 
-                               `"${article.image_url}"`}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
 
               <div className="prose max-w-none">
                 <div 

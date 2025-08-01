@@ -52,6 +52,16 @@ CREATE TABLE reactions (
   UNIQUE (article_id, user_id, reaction_type) -- Prevent duplicate reactions
 );
 
+-- Comment Reactions table (for likes and emoji reactions on comments)
+CREATE TABLE comment_reactions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  comment_id UUID NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reaction_type TEXT NOT NULL CHECK (reaction_type IN ('like', 'insightful', 'funny', 'support')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (comment_id, user_id, reaction_type) -- Prevent duplicate reactions
+);
+
 -- Notifications table (for admins and reporters)
 CREATE TABLE notifications (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -198,6 +208,7 @@ ALTER TABLE users DISABLE ROW LEVEL SECURITY;
 ALTER TABLE articles DISABLE ROW LEVEL SECURITY;
 ALTER TABLE comments DISABLE ROW LEVEL SECURITY;
 ALTER TABLE reactions DISABLE ROW LEVEL SECURITY;
+ALTER TABLE comment_reactions DISABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications DISABLE ROW LEVEL SECURITY;
 ALTER TABLE chat_messages DISABLE ROW LEVEL SECURITY;
 ALTER TABLE suggestions DISABLE ROW LEVEL SECURITY;
@@ -261,6 +272,18 @@ CREATE POLICY reaction_select ON reactions FOR SELECT
 USING (TRUE);
 
 CREATE POLICY reaction_delete ON reactions FOR DELETE
+TO authenticated
+USING (auth.uid() = user_id OR auth.role() = 'admin');
+
+-- Comment Reactions table policies
+CREATE POLICY comment_reaction_insert ON comment_reactions FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY comment_reaction_select ON comment_reactions FOR SELECT
+USING (TRUE);
+
+CREATE POLICY comment_reaction_delete ON comment_reactions FOR DELETE
 TO authenticated
 USING (auth.uid() = user_id OR auth.role() = 'admin');
 

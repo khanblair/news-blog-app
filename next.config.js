@@ -33,7 +33,11 @@ const nextConfig = {
       'imgur.com',
       'via.placeholder.com',
       'picsum.photos',
-      'source.unsplash.com'
+      'source.unsplash.com',
+      'www.the74million.org',
+      'cdn.pixabay.com',
+      'images.pexels.com',
+      'www.pexels.com'
     ],
     remotePatterns: [
       {
@@ -84,6 +88,37 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'www.the74million.org',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.pixabay.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.pexels.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.pexels.com',
+        port: '',
+        pathname: '/**',
+      },
+      // Allow any HTTPS image for development flexibility
+      {
+        protocol: 'https',
+        hostname: '**',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
   experimental: {

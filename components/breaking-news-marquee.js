@@ -12,12 +12,21 @@ export default function BreakingNewsMarquee() {
 
   useEffect(() => {
     fetchBreakingNews();
-    // Auto-rotate news every 8 seconds
-    const interval = setInterval(() => {
-      setCurrentIndex(prev => (prev + 1) % Math.max(breakingNews.length, 1));
-    }, 8000);
+    
+    // Only set up interval if we have breaking news
+    let interval;
+    if (breakingNews.length > 0) {
+      // Auto-rotate news every 8 seconds
+      interval = setInterval(() => {
+        setCurrentIndex(prev => (prev + 1) % breakingNews.length);
+      }, 8000);
+    }
 
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
   }, [breakingNews.length]);
 
   const fetchBreakingNews = async () => {
@@ -27,9 +36,13 @@ export default function BreakingNewsMarquee() {
       if (response.ok) {
         const data = await response.json();
         setBreakingNews(data);
+        // Reset current index when news is updated
+        setCurrentIndex(0);
       }
     } catch (error) {
       console.error('Failed to fetch breaking news:', error);
+      setBreakingNews([]);
+      setCurrentIndex(0);
     } finally {
       setLoading(false);
     }
@@ -54,6 +67,11 @@ export default function BreakingNewsMarquee() {
   }
 
   const currentNews = breakingNews[currentIndex];
+
+  // Don't render if there's no current news
+  if (!currentNews) {
+    return null;
+  }
 
   return (
     <div className="bg-gradient-to-r from-red-600 via-red-500 to-orange-500 dark:from-red-700 dark:via-red-600 dark:to-orange-600 text-white shadow-lg border-b border-red-400 dark:border-red-500 relative overflow-hidden mt-16">
@@ -88,7 +106,7 @@ export default function BreakingNewsMarquee() {
               className="w-full"
             >
               <Link 
-                href={`/articles/${currentNews.id}`}
+                href={`/articles/${currentNews?.id || ''}`}
                 className="block hover:underline transition-all duration-300 group w-full"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 space-y-1 sm:space-y-0">
@@ -97,22 +115,22 @@ export default function BreakingNewsMarquee() {
                     <div className="flex items-center space-x-1">
                       <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-300 group-hover:scale-110 transition-transform" />
                       <span className="text-xs font-medium text-yellow-200 whitespace-nowrap">
-                        {new Date(currentNews.created_at).toLocaleTimeString([], { 
+                        {currentNews?.created_at ? new Date(currentNews.created_at).toLocaleTimeString([], { 
                           hour: '2-digit', 
                           minute: '2-digit' 
-                        })}
+                        }) : '--:--'}
                       </span>
                     </div>
                     
                     <span className="text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 bg-white/20 rounded text-yellow-200 uppercase font-semibold whitespace-nowrap">
-                      {currentNews.category}
+                      {currentNews?.category || 'News'}
                     </span>
                   </div>
 
                   {/* Title - Full width on mobile */}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm sm:text-base font-medium group-hover:text-yellow-200 transition-colors line-clamp-1 sm:line-clamp-1">
-                      {currentNews.title}
+                      {currentNews?.title || 'Breaking News'}
                     </p>
                   </div>
                 </div>

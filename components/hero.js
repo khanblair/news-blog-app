@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import SafeImage from '@/components/safe-image';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Clock, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatRelativeTime, getCategoryColor } from '@/lib/utils';
@@ -88,13 +88,15 @@ export default function Hero() {
         >
           {/* Background Image */}
           <div className="absolute inset-0">
-            <SafeImage
+            <Image
               src={currentArticle.image_url}
               alt={currentArticle.title}
               fill
               className="object-cover"
-              category={currentArticle.category}
               priority
+              onError={(e) => {
+                e.target.src = '/placeholder-article.jpg';
+              }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
@@ -129,13 +131,16 @@ export default function Hero() {
                   {/* Meta Info */}
                   <div className="flex items-center space-x-2 mb-4">
                     <div className="w-8 h-8 rounded-full bg-gray-600 overflow-hidden">
-                      <SafeImage
+                      <Image
                         src={currentArticle.author.avatar}
                         alt={currentArticle.author.name}
                         width={32}
                         height={32}
                         className="object-cover"
-                        category="general"
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          e.target.parentElement.innerHTML = `<span class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center text-white text-sm font-semibold">${currentArticle.author.name?.charAt(0)?.toUpperCase() || 'A'}</span>`;
+                        }}
                       />
                     </div>
                     <span className="text-sm font-medium text-white">{currentArticle.author.name}</span>

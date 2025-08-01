@@ -196,7 +196,10 @@ export default function EnhancedHero() {
                     Informed
                   </span>
                   <br />
-                  Stay Connected
+                  Stay{' '}
+                  <span className="bg-gradient-to-r from-navy-blue-600 to-maroon-600 bg-clip-text text-transparent">
+                    Connected
+                  </span>
                 </h1>
                 
                 <p className="text-xl text-gray-600 dark:text-gray-300 max-w-lg">
