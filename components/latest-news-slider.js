@@ -2,8 +2,24 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Clock, Eye, MessageSquare, ArrowUpRight, Play, Pause } from 'lucide-react';
+import { 
+  ChevronLeft, 
+  ChevronRight, 
+  Clock, 
+  Eye, 
+  MessageSquare, 
+  ArrowUpRight, 
+  Heart,
+  Bookmark,
+  Share2,
+  TrendingUp,
+  User,
+  Pause,
+  Play
+} from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { handleImageError } from '@/lib/image-fallbacks';
 
 // Mock data - replace with actual API calls
 const mockLatestNews = [
@@ -128,11 +144,13 @@ export default function LatestNewsSlider() {
 
   const fetchLatestNews = async () => {
     try {
-      const response = await fetch('/api/articles?status=published&limit=12');
+      setLoading(true);
+      const response = await fetch('/api/articles/latest?limit=12');
+      
       if (response.ok) {
         const data = await response.json();
-        if (data && data.length > 0) {
-          setNews(data);
+        if (data.success && data.articles?.length > 0) {
+          setNews(data.articles);
         } else {
           setNews(mockLatestNews);
         }
@@ -140,7 +158,7 @@ export default function LatestNewsSlider() {
         setNews(mockLatestNews);
       }
     } catch (error) {
-      console.error('Failed to fetch latest news:', error);
+      console.error('Error fetching latest news:', error);
       setNews(mockLatestNews);
     } finally {
       setLoading(false);
@@ -309,8 +327,7 @@ export default function LatestNewsSlider() {
                             alt={article.title}
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                             onError={(e) => {
-                              console.log('❌ Article image failed to load, showing category placeholder:', article.image_url);
-                              e.target.style.display = 'none';
+                              handleImageError(e, 'article');
                               e.target.nextSibling.style.display = 'flex';
                             }}
                           />
@@ -393,13 +410,13 @@ export default function LatestNewsSlider() {
           viewport={{ once: true }}
           className="text-center mt-12"
         >
-          <Link
+          {/* <Link
             href="/articles"
             className="inline-flex items-center space-x-2 bg-gradient-to-r from-maroon-600 to-navy-blue-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-300"
           >
             <span>View All Articles</span>
             <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          </Link> */}
         </motion.div>
       </div>
     </section>

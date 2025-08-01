@@ -26,14 +26,43 @@ import { useTheme } from '@/lib/theme';
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [message, setMessage] = useState('');
   const { theme } = useTheme();
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (email) {
-      setIsSubscribed(true);
-      setEmail('');
-      setTimeout(() => setIsSubscribed(false), 3000);
+    if (!email) return;
+
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setIsSubscribed(true);
+        setMessage('Thank you for subscribing!');
+        setEmail('');
+        setTimeout(() => {
+          setIsSubscribed(false);
+          setMessage('');
+        }, 5000);
+      } else {
+        setMessage(data.error || 'Failed to subscribe');
+        setTimeout(() => setMessage(''), 3000);
+      }
+    } catch (error) {
+      setMessage('Failed to subscribe. Please try again.');
+      setTimeout(() => setMessage(''), 3000);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -47,30 +76,30 @@ export default function Footer() {
       links: [
         { name: 'Home', href: '/' },
         { name: 'Latest News', href: '/articles' },
-        { name: 'University', href: '/category/university' },
-        { name: 'Regional', href: '/category/regional' },
-        { name: 'Sports', href: '/category/sports' },
-        { name: 'Events', href: '/events' }
+        { name: 'University', href: '/university' },
+        { name: 'Regional', href: '/regional' },
+        { name: 'Sports', href: '/sports' },
+        { name: 'About Us', href: '/about' }
       ]
     },
     {
       title: 'Categories',
       links: [
-        { name: 'University News', href: '/category/university' },
-        { name: 'Regional News', href: '/category/regional' },
-        { name: 'National News', href: '/category/national' },
-        { name: 'World News', href: '/category/world' },
-        { name: 'Sports', href: '/category/sports' },
-        { name: 'Entertainment', href: '/category/jokes' }
+        { name: 'University News', href: '/university' },
+        { name: 'Regional News', href: '/regional' },
+        { name: 'National News', href: '/national' },
+        { name: 'World News', href: '/world' },
+        { name: 'Sports', href: '/sports' },
+        { name: 'Entertainment', href: '/jokes' }
       ]
     },
     {
       title: 'Community',
       links: [
         { name: 'Student Portal', href: '/auth/register' },
-        { name: 'Chat Rooms', href: '/chat' },
-        { name: 'Events Calendar', href: '/events' },
-        { name: 'Suggestion Box', href: '/suggestions' },
+        { name: 'Reporter Dashboard', href: '/reporter' },
+        { name: 'Admin Panel', href: '/admin' },
+        { name: 'User Profile', href: '/profile' },
         { name: 'About Us', href: '/about' },
         { name: 'Contact', href: '/contact' }
       ]
@@ -81,18 +110,18 @@ export default function Footer() {
         { name: 'Privacy Policy', href: '/privacy' },
         { name: 'Terms of Service', href: '/terms' },
         { name: 'Editorial Guidelines', href: '/guidelines' },
-        { name: 'Advertise', href: '/advertise' },
-        { name: 'Careers', href: '/careers' },
-        { name: 'Help Center', href: '/help' }
+        { name: 'Help Center', href: '/help' },
+        { name: 'Site Map', href: '/sitemap' },
+        { name: 'RSS Feed', href: '/api/rss' }
       ]
     }
   ];
 
   const socialLinks = [
-    { icon: Facebook, href: '#', name: 'Facebook', color: 'hover:text-navy-blue-600 dark:hover:text-navy-blue-300' },
-    { icon: Twitter, href: '#', name: 'Twitter', color: 'hover:text-sky-500' },
-    { icon: Instagram, href: '#', name: 'Instagram', color: 'hover:text-pink-500' },
-    { icon: Youtube, href: '#', name: 'YouTube', color: 'hover:text-red-500' }
+    { icon: Facebook, href: 'https://facebook.com/rightmedia', name: 'Facebook', color: 'hover:text-navy-blue-600 dark:hover:text-navy-blue-300' },
+    { icon: Twitter, href: 'https://twitter.com/rightmedia', name: 'Twitter', color: 'hover:text-sky-500' },
+    { icon: Instagram, href: 'https://instagram.com/rightmedia', name: 'Instagram', color: 'hover:text-pink-500' },
+    { icon: Youtube, href: 'https://youtube.com/@rightmedia', name: 'YouTube', color: 'hover:text-red-500' }
   ];
 
   const stats = [
@@ -144,9 +173,15 @@ export default function Footer() {
                   </div>
                   <Button
                     type="submit"
-                    className="bg-gradient-to-r from-navy-blue-600 to-maroon-600 hover:from-navy-blue-700 hover:to-maroon-700 text-white font-semibold h-12 px-6 transition-all duration-300 transform hover:scale-105"
+                    disabled={isLoading}
+                    className="bg-gradient-to-r from-navy-blue-600 to-maroon-600 hover:from-navy-blue-700 hover:to-maroon-700 text-white font-semibold h-12 px-6 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                   >
-                    {isSubscribed ? (
+                    {isLoading ? (
+                      <>
+                        <div className="w-4 h-4 mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        Subscribing...
+                      </>
+                    ) : isSubscribed ? (
                       <>
                         <Heart className="w-4 h-4 mr-2 text-red-400" />
                         Subscribed!
@@ -159,6 +194,23 @@ export default function Footer() {
                     )}
                   </Button>
                 </form>
+                
+                {/* Message Display */}
+                {message && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className={`text-sm p-3 rounded-lg ${
+                      isSubscribed 
+                        ? 'bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-200 border border-green-200 dark:border-green-800' 
+                        : 'bg-red-100 dark:bg-red-900/20 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-800'
+                    }`}
+                  >
+                    {message}
+                  </motion.div>
+                )}
+                
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Join 2,500+ readers. No spam, unsubscribe anytime.
                 </p>

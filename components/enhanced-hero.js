@@ -2,8 +2,23 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ChevronRight, Play, TrendingUp, Users, Clock, ArrowRight } from 'lucide-react';
+import { 
+  Search, 
+  ChevronRight, 
+  TrendingUp, 
+  Users, 
+  Clock, 
+  ArrowRight,
+  Eye,
+  MessageCircle,
+  Heart,
+  Bookmark,
+  Share2,
+  ChevronLeft,
+  Play
+} from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -72,10 +87,26 @@ export default function EnhancedHero() {
   const [searchSuggestions, setSearchSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [categoryStats, setCategoryStats] = useState({});
 
   useEffect(() => {
     fetchFeaturedArticles();
+    fetchCategoryStats();
   }, []);
+
+  const fetchCategoryStats = async () => {
+    try {
+      const response = await fetch('/api/articles/category-stats');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setCategoryStats(data.stats);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching category stats:', error);
+    }
+  };
 
   useEffect(() => {
     // Reset current slide when featured articles change
@@ -110,23 +141,17 @@ export default function EnhancedHero() {
 
   const fetchFeaturedArticles = async () => {
     try {
-      const response = await fetch('/api/articles?status=published&limit=4&featured=true');
+      setLoading(true);
+      const response = await fetch('/api/articles/featured');
+      
       if (response.ok) {
         const data = await response.json();
-        if (data && data.length > 0) {
-          setFeaturedArticles(data);
-        } else {
-          // Fallback to mock data if no articles found
-          setFeaturedArticles(mockFeaturedArticles);
+        if (data.success && data.articles?.length > 0) {
+          setFeaturedArticles(data.articles);
         }
-      } else {
-        // Fallback to mock data if API fails
-        setFeaturedArticles(mockFeaturedArticles);
       }
     } catch (error) {
-      console.error('Failed to fetch featured articles:', error);
-      // Fallback to mock data on error
-      setFeaturedArticles(mockFeaturedArticles);
+      console.error('Error fetching featured articles:', error);
     } finally {
       setLoading(false);
     }
@@ -281,19 +306,38 @@ export default function EnhancedHero() {
               >
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Quick Access</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {categories.map((category, index) => (
-                    <motion.div
-                      key={category.key}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.5, delay: 0.1 * index }}
-                    >
-                      <Link
-                        href={`/articles?category=${category.key}`}
-                        className="group block p-3 bg-white/60 dark:bg-gray-800/60 rounded-xl hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 border border-gray-200 dark:border-gray-600 hover:shadow-lg hover:scale-105"
+                  {categories.map((category, index) => {
+                    const count = categoryStats[category.key] || 0;
+                    const recentCount = categoryStats.recentStats?.[category.key] || 0;
+                    
+                    return (
+                      <motion.div
+                        key={category.key}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5, delay: 0.1 * index }}
                       >
-                        <div className="flex items-center space-x-3">
-                          <span className="text-2xl">{category.icon}</span>
+                        <Link
+                          href={`/${category.key}`}
+                          className="group block p-3 bg-white/60 dark:bg-gray-800/60 rounded-xl hover:bg-white dark:hover:bg-gray-700 transition-all duration-300 border border-gray-200 dark:border-gray-600 hover:shadow-lg hover:scale-105 relative overflow-hidden"
+                        >
+                          {/* Recent activity indicator */}
+                          {recentCount > 0 && (
+                            <div className="absolute top-2 right-2 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                          )}
+                          
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-2xl">{category.icon}</span>
+                            <div className="text-right">
+                              <div className="text-sm font-bold text-navy-blue-600 dark:text-navy-blue-400">
+                                {count}
+                              </div>
+                              <div className="text-xs text-gray-500 dark:text-gray-400">
+                                article{count !== 1 ? 's' : ''}
+                              </div>
+                            </div>
+                          </div>
+                          
                           <div>
                             <p className="font-medium text-gray-900 dark:text-white group-hover:text-navy-blue-600 dark:group-hover:text-navy-blue-400 transition-colors">
                               {category.name}
@@ -301,11 +345,16 @@ export default function EnhancedHero() {
                             <p className="text-xs text-gray-500 dark:text-gray-400">
                               {category.description}
                             </p>
+                            {recentCount > 0 && (
+                              <p className="text-xs text-green-600 dark:text-green-400 font-medium mt-1">
+                                +{recentCount} new today
+                              </p>
+                            )}
                           </div>
-                        </div>
-                      </Link>
-                    </motion.div>
-                  ))}
+                        </Link>
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </motion.div>
             </div>
