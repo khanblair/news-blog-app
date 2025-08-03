@@ -50,18 +50,22 @@ export default function Navbar() {
 
   const handleSignOut = async () => {
     try {
-      const { error } = await signOut();
-      if (error) {
-        console.error('Sign out error:', error);
+      console.log('Navbar: Starting handleSignOut...');
+      const result = await signOut();
+      console.log('Navbar: signOut returned:', result);
+      
+      if (result.error) {
+        console.error('Navbar: Sign out returned error:', result.error);
         alert('Failed to sign out. Please try again.');
       } else {
+        console.log('Navbar: Sign out successful, navigating...');
         // Force close user menu and navigate
         setShowUserMenu(false);
         router.push('/');
         router.refresh(); // Force a page refresh to clear any cached state
       }
     } catch (err) {
-      console.error('Unexpected error during sign out:', err);
+      console.error('Navbar: Unexpected error during sign out:', err);
       alert('An unexpected error occurred. Please try again.');
     }
   };
