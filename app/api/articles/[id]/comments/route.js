@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+import { supabaseAdmin } from '@/lib/supabase';
+import { getAuthenticatedUserFromHeader } from '@/lib/auth-utils';
 
 export async function POST(request, { params }) {
   try {
@@ -18,30 +14,27 @@ export async function POST(request, { params }) {
       );
     }
 
-    // Get authorization header
-    const authorization = request.headers.get('authorization');
-    if (!authorization || !authorization.startsWith('Bearer ')) {
+    // Use improved authentication
+    const { user, error: authError } = await getAuthenticatedUserFromHeader(request);
+    
+    if (authError || !user) {
       return NextResponse.json(
         { success: false, error: 'Authentication required' },
         { status: 401 }
       );
     }
 
-    const token = authorization.split(' ')[1];
-    
-    // Verify token and get user
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError || !user) {
+    // Use admin client for database operations
+    if (!supabaseAdmin) {
       return NextResponse.json(
-        { success: false, error: 'Invalid authentication' },
-        { status: 401 }
+        { success: false, error: 'Service configuration error' },
+        { status: 500 }
       );
     }
 
     // If parent_id is provided, verify it exists and belongs to this article
     if (parent_id) {
-      const { data: parentComment, error: parentError } = await supabase
+      const { data: parentComment, error: parentError } = await supabaseAdmin
         .from('comments')
         .select('id, article_id')
         .eq('id', parent_id)
@@ -56,27 +49,36 @@ export async function POST(request, { params }) {
       }
     }
 
-    // Insert comment
-    const { data: comment, error: insertError } = await supabase
+    // Insert comment with auto-approval
+    const { data: comment, error: insertError } = await supabaseAdmin
       .from('comments')
       .insert({
         article_id: id,
         user_id: user.id,
         content: content.trim(),
         parent_id: parent_id || null,
-        status: 'approved' // Auto-approve for now, change to 'pending' if moderation needed
+        status: 'approved' // Auto-approve comments for immediate display
       })
-      .select()
+      .select(`
+        *,
+        user:users(
+          id,
+          username,
+          profile_picture,
+          role
+        )
+      `)
       .single();
 
     if (insertError) {
+      console.error('Insert error:', insertError);
       throw insertError;
     }
 
     return NextResponse.json({
       success: true,
       comment,
-      message: 'Comment submitted successfully and is pending approval'
+      message: 'Comment posted successfully'
     });
 
   } catch (error) {
@@ -92,15 +94,23 @@ export async function GET(request, { params }) {
   try {
     const { id } = params;
 
-    // Fetch approved comments for this article
-    const { data: comments, error } = await supabase
+    if (!supabaseAdmin) {
+      return NextResponse.json(
+        { success: false, error: 'Service configuration error' },
+        { status: 500 }
+      );
+    }
+
+    // Fetch approved comments for this article with user information including role
+    const { data: comments, error } = await supabaseAdmin
       .from('comments')
       .select(`
         *,
         user:users(
           id,
           username,
-          profile_picture
+          profile_picture,
+          role
         )
       `)
       .eq('article_id', id)
@@ -108,6 +118,7 @@ export async function GET(request, { params }) {
       .order('created_at', { ascending: false });
 
     if (error) {
+      console.error('Fetch comments error:', error);
       throw error;
     }
 

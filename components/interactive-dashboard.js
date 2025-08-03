@@ -18,36 +18,23 @@ import {
   Zap
 } from 'lucide-react';
 
-const categoryStats = [
-  { name: 'University', count: 45, percentage: 35, color: 'from-navy-blue-500 to-navy-blue-600', icon: '🎓' },
-  { name: 'Regional', count: 32, percentage: 25, color: 'from-maroon-500 to-maroon-600', icon: '🏘️' },
-  { name: 'National', count: 28, percentage: 22, color: 'from-navy-blue-600 to-maroon-600', icon: '🏛️' },
-  { name: 'World', count: 15, percentage: 12, color: 'from-maroon-600 to-navy-blue-600', icon: '🌍' },
-  { name: 'Sports', count: 8, percentage: 6, color: 'from-navy-blue-400 to-maroon-500', icon: '⚽' }
-];
-
-const recentActivities = [
-  { type: 'article', user: 'Sarah Chen', action: 'published', content: 'New Research on Climate Change', time: '2 min ago', icon: BookOpen },
-  { type: 'comment', user: 'Mike Johnson', action: 'commented on', content: 'University Budget Meeting', time: '5 min ago', icon: MessageSquare },
-  { type: 'like', user: 'Emma Davis', action: 'liked', content: 'Sports Tournament Results', time: '8 min ago', icon: Heart },
-  { type: 'share', user: 'Alex Kim', action: 'shared', content: 'Regional Development Plans', time: '12 min ago', icon: Share2 },
-  { type: 'article', user: 'David Wilson', action: 'published', content: 'Tech Innovation Summit', time: '15 min ago', icon: BookOpen }
-];
-
 export default function InteractiveDashboard() {
   const [stats, setStats] = useState({
-    totalArticles: 128,
-    activeUsers: 1247,
-    commentsToday: 89,
-    totalViews: 25643,
-    articlesThisWeek: 23,
-    engagementRate: 78
+    totalArticles: 0,
+    activeUsers: 0,
+    commentsToday: 0,
+    totalViews: 0,
+    articlesThisWeek: 0,
+    engagementRate: 0
   });
+  const [categoryStats, setCategoryStats] = useState([]);
+  const [recentActivities, setRecentActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [animatedStats, setAnimatedStats] = useState({});
 
   useEffect(() => {
     fetchDashboardStats();
+    fetchCategoryStats();
   }, []);
 
   useEffect(() => {
@@ -61,22 +48,66 @@ export default function InteractiveDashboard() {
 
   const fetchDashboardStats = async () => {
     try {
-      // Simulate API call - replace with actual endpoint
-      setTimeout(() => {
+      const response = await fetch('/api/dashboard/stats');
+      const data = await response.json();
+      
+      if (data.success) {
+        setStats(data.stats);
+        setRecentActivities(data.recentActivities);
+      } else {
+        console.error('Failed to fetch dashboard stats:', data.error);
+        // Fallback to default values
         setStats({
-          totalArticles: 128,
-          activeUsers: 1247,
-          commentsToday: 89,
-          totalViews: 25643,
-          articlesThisWeek: 23,
-          engagementRate: 78
+          totalArticles: 0,
+          activeUsers: 0,
+          commentsToday: 0,
+          totalViews: 0,
+          articlesThisWeek: 0,
+          engagementRate: 0
         });
-        setLoading(false);
-      }, 1000);
+      }
     } catch (error) {
-      console.error('Failed to fetch dashboard stats:', error);
+      console.error('Error fetching dashboard stats:', error);
+      // Fallback to default values
+      setStats({
+        totalArticles: 0,
+        activeUsers: 0,
+        commentsToday: 0,
+        totalViews: 0,
+        articlesThisWeek: 0,
+        engagementRate: 0
+      });
+    } finally {
       setLoading(false);
     }
+  };
+
+  const fetchCategoryStats = async () => {
+    try {
+      const response = await fetch('/api/articles/category-stats');
+      const data = await response.json();
+      
+      if (data.success) {
+        setCategoryStats(data.categoryStats || []);
+      } else {
+        console.error('Failed to fetch category stats:', data.error);
+        setCategoryStats([]);
+      }
+    } catch (error) {
+      console.error('Error fetching category stats:', error);
+      setCategoryStats([]);
+    }
+  };
+
+  // Helper function to get icon component from string
+  const getIconComponent = (iconName) => {
+    const icons = {
+      BookOpen,
+      MessageSquare,
+      Heart,
+      Share2
+    };
+    return icons[iconName] || BookOpen;
   };
 
   const animateNumber = (key, start, end, duration) => {
@@ -255,7 +286,7 @@ export default function InteractiveDashboard() {
               </div>
 
               <div className="space-y-6">
-                {categoryStats.map((category, index) => (
+                {categoryStats.length > 0 ? categoryStats.map((category, index) => (
                   <motion.div
                     key={category.name}
                     initial={{ opacity: 0, x: -20 }}
@@ -289,7 +320,12 @@ export default function InteractiveDashboard() {
                       </span>
                     </div>
                   </motion.div>
-                ))}
+                )) : (
+                  <div className="text-center py-8">
+                    <BarChart3 className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
+                    <p className="text-gray-500 dark:text-gray-400">No category data available</p>
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>
@@ -333,39 +369,47 @@ export default function InteractiveDashboard() {
               </div>
 
               <div className="space-y-4">
-                {recentActivities.map((activity, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: 0.1 * index }}
-                    viewport={{ once: true }}
-                    className="flex items-start space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                      activity.type === 'article' ? 'bg-blue-100 dark:bg-blue-900' :
-                      activity.type === 'comment' ? 'bg-green-100 dark:bg-green-900' :
-                      activity.type === 'like' ? 'bg-red-100 dark:bg-red-900' :
-                      'bg-purple-100 dark:bg-purple-900'
-                    }`}>
-                      <activity.icon className={`w-4 h-4 ${
-                        activity.type === 'article' ? 'text-blue-600 dark:text-blue-400' :
-                        activity.type === 'comment' ? 'text-green-600 dark:text-green-400' :
-                        activity.type === 'like' ? 'text-red-600 dark:text-red-400' :
-                        'text-purple-600 dark:text-purple-400'
-                      }`} />
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-900 dark:text-white">
-                        <span className="font-semibold">{activity.user}</span>{' '}
-                        <span className="text-gray-600 dark:text-gray-400">{activity.action}</span>{' '}
-                        <span className="font-medium">{activity.content}</span>
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{activity.time}</p>
-                    </div>
-                  </motion.div>
-                ))}
+                {recentActivities.length > 0 ? recentActivities.map((activity, index) => {
+                  const IconComponent = getIconComponent(activity.icon);
+                  return (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.1 * index }}
+                      viewport={{ once: true }}
+                      className="flex items-start space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                        activity.type === 'article' ? 'bg-blue-100 dark:bg-blue-900' :
+                        activity.type === 'comment' ? 'bg-green-100 dark:bg-green-900' :
+                        activity.type === 'like' ? 'bg-red-100 dark:bg-red-900' :
+                        'bg-purple-100 dark:bg-purple-900'
+                      }`}>
+                        <IconComponent className={`w-4 h-4 ${
+                          activity.type === 'article' ? 'text-blue-600 dark:text-blue-400' :
+                          activity.type === 'comment' ? 'text-green-600 dark:text-green-400' :
+                          activity.type === 'like' ? 'text-red-600 dark:text-red-400' :
+                          'text-purple-600 dark:text-purple-400'
+                        }`} />
+                      </div>
+                      
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-gray-900 dark:text-white">
+                          <span className="font-semibold">{activity.user}</span>{' '}
+                          <span className="text-gray-600 dark:text-gray-400">{activity.action}</span>{' '}
+                          <span className="font-medium">{activity.content}</span>
+                        </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{activity.time}</p>
+                      </div>
+                    </motion.div>
+                  );
+                }) : (
+                  <div className="text-center py-8">
+                    <Activity className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
+                    <p className="text-gray-500 dark:text-gray-400">No recent activity</p>
+                  </div>
+                )}
               </div>
             </div>
 

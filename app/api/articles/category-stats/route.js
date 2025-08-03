@@ -27,6 +27,27 @@ export async function GET() {
     // Get total article count
     const totalArticles = categoryData.length;
 
+    // Define category mapping with icons and colors
+    const categoryMapping = {
+      'university': { icon: '🎓', color: 'from-navy-blue-500 to-navy-blue-600' },
+      'regional': { icon: '🏘️', color: 'from-maroon-500 to-maroon-600' },
+      'national': { icon: '🏛️', color: 'from-navy-blue-600 to-maroon-600' },
+      'world': { icon: '🌍', color: 'from-maroon-600 to-navy-blue-600' },
+      'sports': { icon: '⚽', color: 'from-navy-blue-400 to-maroon-500' },
+      'jokes': { icon: '😄', color: 'from-orange-500 to-red-500' }
+    };
+
+    // Format stats for frontend
+    const formattedStats = Object.entries(stats)
+      .map(([category, count]) => ({
+        name: category.charAt(0).toUpperCase() + category.slice(1),
+        count,
+        percentage: totalArticles > 0 ? Math.round((count / totalArticles) * 100) : 0,
+        icon: categoryMapping[category]?.icon || '📰',
+        color: categoryMapping[category]?.color || 'from-gray-500 to-gray-600'
+      }))
+      .sort((a, b) => b.count - a.count); // Sort by count descending
+
     // Get recent activity (articles from last 24 hours)
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
@@ -44,7 +65,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      stats,
+      categoryStats: formattedStats,
       totalArticles,
       recentStats
     });
