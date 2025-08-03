@@ -1,25 +1,12 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-if (!supabaseUrl || !supabaseServiceRoleKey) {
-  throw new Error('Missing Supabase environment variables');
-}
-
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-  },
-});
+import { createServerClient } from '@/lib/supabase';
 
 // Force dynamic rendering for this route
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   try {
+    const supabaseAdmin = createServerClient();
     // Get userId from query params
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
@@ -53,6 +40,7 @@ export async function GET(request) {
 
 export async function PATCH(request) {
   try {
+    const supabaseAdmin = createServerClient();
     const { username, bio, profile_picture, is_student, course, userId } = await request.json();
 
     if (!userId) {

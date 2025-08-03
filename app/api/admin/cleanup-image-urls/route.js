@@ -1,18 +1,9 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-  },
-});
+import { createServerClient } from '@/lib/supabase';
 
 export async function POST(request) {
   try {
+    const supabaseAdmin = createServerClient();
     console.log('🧹 Starting article image URL cleanup...');
 
     // Step 1: Find and log problematic URLs before cleanup

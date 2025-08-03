@@ -88,6 +88,7 @@ export default function EnhancedHero() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loading, setLoading] = useState(true);
   const [categoryStats, setCategoryStats] = useState({});
+  const [recentStats, setRecentStats] = useState({});
 
   useEffect(() => {
     fetchFeaturedArticles();
@@ -101,6 +102,7 @@ export default function EnhancedHero() {
         const data = await response.json();
         if (data.success) {
           setCategoryStats(data.stats);
+          setRecentStats(data.recentStats || {});
         }
       }
     } catch (error) {
@@ -307,8 +309,8 @@ export default function EnhancedHero() {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Quick Access</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {categories.map((category, index) => {
-                    const count = categoryStats[category.key] || 0;
-                    const recentCount = categoryStats.recentStats?.[category.key] || 0;
+                    const count = (categoryStats && categoryStats[category.key]) || 0;
+                    const recentCount = (recentStats && recentStats[category.key]) || 0;
                     
                     return (
                       <motion.div

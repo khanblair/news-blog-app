@@ -1,13 +1,9 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+import { createServerClient } from '@/lib/supabase';
 
 export async function GET() {
   try {
+    const supabase = createServerClient();
     // Fetch count of published articles by category
     const { data: categoryData, error } = await supabase
       .from('articles')
@@ -65,7 +61,8 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      categoryStats: formattedStats,
+      stats: stats, // Object with category keys and counts as values
+      categoryStats: formattedStats, // Array of formatted category objects
       totalArticles,
       recentStats
     });

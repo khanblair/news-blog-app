@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUserFromHeader } from '@/lib/auth-utils';
-import { supabaseAdmin } from '@/lib/supabase';
+import { createServerClient, getUserWithRole } from '@/lib/supabase';
 
 export async function GET(request) {
   try {
@@ -19,30 +19,23 @@ export async function GET(request) {
     // Test database connection
     let dbTest = { success: false, error: null };
     try {
-      if (supabaseAdmin) {
-        const { data, error } = await supabaseAdmin
-          .from('users')
-          .select('count', { count: 'exact', head: true })
-          .limit(1);
-        
-        dbTest = {
-          success: !error,
-          error: error?.message || null,
-          userCount: data || 0,
-          adminClientAvailable: true
-        };
-      } else {
-        dbTest = {
-          success: false,
-          error: 'Admin client not available',
-          adminClientAvailable: false
-        };
-      }
+      const supabaseAdmin = createServerClient();
+      const { data, error } = await supabaseAdmin
+        .from('users')
+        .select('count', { count: 'exact', head: true })
+        .limit(1);
+      
+      dbTest = {
+        success: !error,
+        error: error?.message || null,
+        userCount: data || 0,
+        adminClientAvailable: true
+      };
     } catch (testError) {
       dbTest = {
         success: false,
         error: testError.message,
-        adminClientAvailable: !!supabaseAdmin
+        adminClientAvailable: false
       };
     }
 
@@ -50,6 +43,7 @@ export async function GET(request) {
     let roleTest = { success: false, error: null };
     if (user) {
       try {
+        const supabaseAdmin = createServerClient();
         const { data: roleData, error: roleError } = await supabaseAdmin
           .from('users')
           .select('id, role, username')

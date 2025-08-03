@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+import { createServerClient } from '@/lib/supabase';
 
 // Force dynamic rendering for this route
 export const dynamic = 'force-dynamic';
@@ -12,6 +7,7 @@ export const dynamic = 'force-dynamic';
 // GET - Get a specific article by ID
 export async function GET(request, { params }) {
   try {
+    const supabase = createServerClient();
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
     const articleId = params.id;
@@ -49,6 +45,7 @@ export async function GET(request, { params }) {
 // PUT - Update article
 export async function PUT(request, { params }) {
   try {
+    const supabase = createServerClient();
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
     const articleId = params.id;

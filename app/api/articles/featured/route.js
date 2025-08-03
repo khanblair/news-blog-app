@@ -1,13 +1,10 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+import { createServerClient } from '@/lib/supabase';
 
 export async function GET() {
   try {
+    const supabase = createServerClient();
+    
     // Fetch the top 4 most recent articles with high engagement for hero section
     const { data: articles, error } = await supabase
       .from('articles')

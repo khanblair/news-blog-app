@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase';
+import { createServerClient, getUserWithRole } from '@/lib/supabase';
 import { getAuthenticatedUserFromHeader } from '@/lib/auth-utils';
 
 export async function POST(request, { params }) {
@@ -25,12 +25,7 @@ export async function POST(request, { params }) {
     }
 
     // Use admin client for database operations
-    if (!supabaseAdmin) {
-      return NextResponse.json(
-        { success: false, error: 'Service configuration error' },
-        { status: 500 }
-      );
-    }
+    const supabaseAdmin = createServerClient();
 
     // If parent_id is provided, verify it exists and belongs to this article
     if (parent_id) {
@@ -94,12 +89,7 @@ export async function GET(request, { params }) {
   try {
     const { id } = params;
 
-    if (!supabaseAdmin) {
-      return NextResponse.json(
-        { success: false, error: 'Service configuration error' },
-        { status: 500 }
-      );
-    }
+    const supabaseAdmin = createServerClient();
 
     // Fetch approved comments for this article with user information including role
     const { data: comments, error } = await supabaseAdmin

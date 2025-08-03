@@ -1,12 +1,8 @@
-import { createClient } from '@supabase/supabase-js';
+import { createServerClient } from '@/lib/supabase';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
-
-export async function PATCH(request) {
+export async function POST(request) {
   try {
+    const supabase = createServerClient();
     const { userId, role } = await request.json();
 
     if (!userId || !role) {
